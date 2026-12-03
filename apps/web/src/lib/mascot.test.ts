@@ -29,7 +29,7 @@ describe('accessories', () => {
     { id: 'learning', name: 'Learning' },
     { id: 'odd', name: 'Something', accessory: 'cape' }
   ];
-  it('dresses Pingo for the page', () => {
+  it('dresses Beni for the page', () => {
     expect(accessoryFor('/', exts)).toBe('none');
     expect(accessoryFor('/gym', exts)).toBe('headband');
     expect(accessoryFor('/health/sleep', exts)).toBe('stethoscope');

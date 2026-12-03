@@ -25,7 +25,7 @@ in the manifest, what the shell gives an extension, and how to try it. Inside a 
 | `entry` | onefile | the HTML file, e.g. `app.html` |
 | `settings` | no | up to 30 fields of its panel in System settings: `name`, `type` (`text`, `number`, `boolean`, `select`, `secret`), `label` (1-60 characters), `default`; `secret` only for native |
 | `secrets` | no | native only, up to 10 names; values are set by the owner and read with `ctx.secrets.get` |
-| `accessory` | no | what Pingo wears on its pages (`mascot-accessories.ts`); left out, it is guessed |
+| `accessory` | no | what Beni wears on its pages (`mascot-accessories.ts`); left out, it is guessed |
 | `languages` | no | onefile: the languages its own UI speaks (up to 20) |
 | `services`, `jobs` | no | background work the `worker` container runs (spec 002, "Background work"); Python services `import assistant` for logging, settings, the database and their loop |
 
@@ -36,7 +36,7 @@ Server code imports from `$shell`, components from `$shell/ui`. Nothing else of 
 | From | What |
 | --- | --- |
 | `$shell` | types `ExtensionContext`, `ExtLoad`, `ExtActions`, `ExtHandler`, `ExtTool`, `ExtTile`, `ExtSources`, `DataOf`; `error`, `fail`, `json`, `redirect`; `todayIn(tz?)`, `dayIn(date, tz?)`; since 2: `EN` (English `t` for pure helpers and tests), `niceTicks`, `byteTicks`, `scaledTicks`, `runsOf` |
-| `$shell/ui` | `Mascot` (Pingo), `countUp`, `useT`, `todayIn`, `dayIn`, `enhance`, `saveOnChoose`; since 2: `LineChart` (series over time with tooltip, arrow keys and a table twin), `Sparkline` (trend glyph), `EmptyState` (Pingo + heading + body). Use these before drawing your own (`apps/web/src/lib/sdk/ui.ts`) |
+| `$shell/ui` | `Mascot` (Beni), `countUp`, `useT`, `todayIn`, `dayIn`, `enhance`, `saveOnChoose`; since 2: `LineChart` (series over time with tooltip, arrow keys and a table twin), `Sparkline` (trend glyph), `EmptyState` (Beni + heading + body). Use these before drawing your own (`apps/web/src/lib/sdk/ui.ts`) |
 
 `ExtensionContext` (the `ctx` every load, action, tool and source gets):
 
@@ -88,7 +88,7 @@ your own:
 | Surfaces and lists | `.card`, `.well`, `.section-head` (a Title 2 and an action), `.list-group` > `.list-row` (`.list-icon`, `.list-text` > `.list-title` + `.list-sub`, `.list-end`; a link row gets a chevron) |
 | Controls | `.segmented` (links with `aria-current` or buttons with `aria-pressed`; `.full`, `.glass`), `.stepper` (− value +), `.chips` > `button.chip` (`aria-pressed`/`aria-checked`), `.chip` (a label), `.status` + `good`/`warning`/`serious`/`critical` (a dot and a word, never colour alone) |
 | Text | `.eyebrow`, `.figure` (the big number of a card, `<small>` for its unit), `.muted`, `.num` (tabular figures), `.sr` (screen readers only), `.rise` (entrance) |
-| Components | `PageHead` (every page starts with it: title, one line, Pingo, actions; `back` for a page further in, `focus` hides the tab bar), `Sheet` (a bottom sheet), `Pager` (swipe through weeks or months, since shell 8), `Confirm` (a yes/no question before a step that matters, since shell 9), `Icon` (`ICON_NAMES`), `EmptyState`, `Mascot`, `LineChart`, `Sparkline` |
+| Components | `PageHead` (every page starts with it: title, one line, Beni, actions; `back` for a page further in, `focus` hides the tab bar), `Sheet` (a bottom sheet), `Pager` (swipe through weeks or months, since shell 8), `Confirm` (a yes/no question before a step that matters, since shell 9), `Icon` (`ICON_NAMES`), `EmptyState`, `Mascot`, `LineChart`, `Sparkline` |
 | Form controls | plain `<input>`, `<select>`, `<textarea>`: the shell styles them (`src/lib/controls.css`, also in onefile apps). `<label class="check"><input type="checkbox"> Text</label>`; an on/off setting: `<input type="checkbox" role="switch">` |
 
 The manifest names the app's icon in the tab bar (`"icon"`, from `ICON_NAMES`), a short name for it when the

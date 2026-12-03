@@ -2,7 +2,7 @@
   /**
    * Pull to refresh on a touch screen (spec 001), for every page of the shell and of every extension: at the
    * top of the page, pull down and let go to reload the page. iOS has none in a home-screen app, so the shell
-   * draws its own: Pingo comes down under the header, a ring fills, and past the mark letting go reloads.
+   * draws its own: Beni comes down under the header, a ring fills, and past the mark letting go reloads.
    * It stays out of the way: only a single finger at the very top of the page, only a mostly vertical pull
    * (a sideways swipe stays the Pager's), never from inside a sheet, a dialog, the chat, the terminal or a box
    * that is itself scrolled down, nor from an element marked `data-no-pull`.
@@ -90,7 +90,7 @@
 </script>
 
 {#if distance > 0 || busy}
-  <!-- A window just under the header: Pingo comes out from behind it, above the page's own sticky bars. -->
+  <!-- A window just under the header: Beni comes out from behind it, above the page's own sticky bars. -->
   <div class="clip">
     <div
       class="pull"

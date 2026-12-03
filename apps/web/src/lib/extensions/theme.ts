@@ -6,7 +6,7 @@
  *   dark, inside `@layer assistant` so the app's own unlayered rules still win;
  * - the shell's checkboxes, radios, switches, sliders and picker buttons (lib/controls.css) and its components
  *   (lib/ui.css: .btn*, .card, .list, .segmented, .stepper, .chip, .glass, ...), in the same layer;
- * - `<assistant-mascot mood="steady" size="48">`: Pingo, the mascot, as a custom element (shadow DOM, so
+ * - `<assistant-mascot mood="steady" size="48">`: Beni, the mascot, as a custom element (shadow DOM, so
  *   its SVG ids and styles never clash with the app). Moods: idle, steady, charged, tired, asleep.
  *   `accessory="book"` dresses it (mascot-accessories.ts); without the attribute it wears the app's own
  *   (`window.assistantMascot.accessory`, from the manifest). It covers its eyes by itself while a password
@@ -29,7 +29,7 @@ export function tokensOf(css: string): string {
   return head.replace(/\/\*[\s\S]*?\*\//g, '').trim();
 }
 
-/** Pingo's static drawing without the title, the fixed size and the headband (an accessory now). */
+/** Beni's static drawing without the title, the fixed size and the headband (an accessory now). */
 export function pipMarkup(svg: string): string {
   return svg
     .replace(/<title>[\s\S]*?<\/title>/, '')
@@ -71,7 +71,7 @@ function dressing(): string {
   return parts.join('') + `<g class="cover">${SHY_SVG}</g>`;
 }
 
-/** Script defining <assistant-mascot>; `svg` is Pingo's markup. */
+/** Script defining <assistant-mascot>; `svg` is Beni's markup. */
 export function pipElementScript(svg: string): string {
   // Wrap the drawing in .body and the eyes (white + pupils + glints) in .eyes for the mood styles.
   const drawn = svg

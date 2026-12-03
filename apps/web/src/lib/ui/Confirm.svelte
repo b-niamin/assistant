@@ -2,7 +2,7 @@
   /**
    * A yes/no question before a step that matters (spec 001), an iOS alert: a title, an optional line, and two
    * buttons side by side, "Cancel" and the step itself. Escape, the backdrop and Cancel say no. `danger`
-   * paints the step red (remove, discard); `mood` puts Pingo above the title.
+   * paints the step red (remove, discard); `mood` puts Beni above the title.
    *
    *   let asking = $state(false);
    *   <button onclick={() => (asking = true)}>Finish</button>

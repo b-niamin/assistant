@@ -8,14 +8,14 @@
   import { DEFAULT_APPEARANCE, type MascotKind } from './appearance';
 
   /**
-   * The mascot (Pingo by default; name and kind in System settings -> Appearance): a penguin or a jelly bean
+   * The mascot (Beni by default; name and kind in System settings -> Appearance): a penguin or a jelly bean
    * that dresses for the page. Pure SVG + CSS (transform/opacity only), so it costs
    * nothing to animate. Mood picks the idle loop; a click makes it bounce; pupils follow the pointer.
    * Everything stands still under prefers-reduced-motion.
    *
-   * What Pingo wears follows the page (`accessoryFor`: the app's own accessory, a wrench in settings, ...)
-   * unless `accessory` names one; an asleep Pingo with nothing else on gets a nightcap. While a password
-   * field has focus Pingo pulls a sleep mask over its eyes (`shy`), and peeks when the password is revealed.
+   * What Beni wears follows the page (`accessoryFor`: the app's own accessory, a wrench in settings, ...)
+   * unless `accessory` names one; an asleep Beni with nothing else on gets a nightcap. While a password
+   * field has focus Beni pulls a sleep mask over its eyes (`shy`), and peeks when the password is revealed.
    */
   let {
     mood = 'idle',

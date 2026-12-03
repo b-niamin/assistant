@@ -92,7 +92,7 @@ instances is copied into the extensions repo by hand.
   "scope": "profile",             // profile | shared
   "shell": 1,                     // SDK contract version this extension was written for
   "entry": "app.html",            // onefile only
-  "accessory": "stethoscope",     // optional: what Pingo wears on its pages (specs/001-design.md); else guessed
+  "accessory": "stethoscope",     // optional: what Beni wears on its pages (specs/001-design.md); else guessed
   "icon": "heart",                // optional: its icon in the phone's tab bar (lib/ui/icons.js, spec 001 Assistant UI)
   "short": "Health",              // optional: a name of at most 12 characters for the tab bar
   "pages": [                      // optional: 2-5 pages, drawn by the shell under PageHead (spec 001 Navigation)
@@ -171,13 +171,13 @@ export const load = (async ({ url }, ctx) => {
   boundary against hostile code. Untrusted code belongs in a onefile extension.)
 - `ctx.kv`: small key-value storage scoped like the extension (`core.extension_kv`), e.g. settings.
 
-**The SDK** is `$shell` (types, context, `fail`/`error`/`redirect`/`json`) and `$shell/ui` (Pingo the mascot,
+**The SDK** is `$shell` (types, context, `fail`/`error`/`redirect`/`json`) and `$shell/ui` (Beni the mascot,
 motion helpers, the shared charts and empty state). The CSS tokens from `app.css` and `specs/001-design.md` are global. `ext check` rejects an
 import of anything else from the shell (`$lib` or `#lib`, another extension's files). The contract version is
 `SHELL_API` (now 9: 7 = Assistant UI, 8 = Pager, 9 = Confirm). It grows by additions only: a manifest declares the version it needs (1 to 9), and one that
 needs more than the core has does not build ("update the assistant first").
 
-**Look (required).** Every extension wears the shell's layout and has Pingo, the mascot, woven in: native
+**Look (required).** Every extension wears the shell's layout and has Beni, the mascot, woven in: native
 pages through the global tokens and `$shell/ui`, onefile apps through the tokens and `<assistant-mascot>`
 that the host injects into their iframe. Details and the `look:` warnings of `ext check`: spec 001,
 "Extensions wear this look".

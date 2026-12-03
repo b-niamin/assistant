@@ -54,10 +54,10 @@ Native:
   calendar through `web/calendar.server.ts` (`export const calendar: ExtCalendar`, shell 5); see
   docs/extensions.md, "Calendar entries".
 - Look (required): Assistant UI (`specs/001-design.md`): every page starts with `PageHead` from `$shell/ui`
-  (Pingo, title, one line, actions; `back` for a page further in), buttons/cards/lists/segmented controls
+  (Beni, title, one line, actions; `back` for a page further in), buttons/cards/lists/segmented controls
   from the shell's classes (`.btn*`, `.card`, `.list-group`, `.segmented`, docs/extensions.md "Look"), sheets
   with `Sheet`, icons with `Icon`; empty and error states with `EmptyState`. In `extension.json`: its
-  `"accessory"` (what Pingo wears), `"icon"` (tab bar), `"short"` when the name is long, and `"pages"` when it
+  `"accessory"` (what Beni wears), `"icon"` (tab bar), `"short"` when the name is long, and `"pages"` when it
   has more than one page (the shell draws the navigation). No UI libraries, own fonts or raw hex; touch
   targets 44px. See the `add-extension` skill, step 4.
 - Languages (required, spec 007): every shown text through `t()` (`useT()` from `$shell/ui`, `ctx.t` on
@@ -73,7 +73,7 @@ Native:
 Onefile:
 - Follow onefile-apps' ARTIFACTS-DEVELOPMENT.md (one file, CSP meta, EN + PL, phone-first, light + dark).
 - Look (required): the shell injects its tokens and `<assistant-mascot>`; style with `var(--page, <fallback>)`
-  and put Pingo in the header and empty states, not the app's own palette or fonts.
+  and put Beni in the header and empty states, not the app's own palette or fonts.
 - Languages (required, spec 007): its own dictionary for every language of the app, `"languages"` in
   `extension.json`, `window.assistantLang` over `navigator.language`; name and description in `i18n/<lang>.json`.
 - Keep all state in `localStorage` under a few versioned keys; the shell persists it per scope.

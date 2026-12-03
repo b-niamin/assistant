@@ -22,7 +22,7 @@ export interface CatalogExtension {
   version?: string;
   /** The shell API it needs (manifest "shell"): a newer one than this core waits for a core update. */
   shell?: number;
-  /** What Pingo wears for it (its manifest "accessory"). */
+  /** What Beni wears for it (its manifest "accessory"). */
   accessory?: Accessory;
   /** Name, description and needs in other languages (spec 007): {"pl": {"name": ..., "description": ...}}. */
   i18n?: CatalogTexts;

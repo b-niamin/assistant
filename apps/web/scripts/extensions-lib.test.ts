@@ -42,7 +42,7 @@ describe('manifest validation', () => {
     expect(lib.validateManifest(manifest({ kind: 'onefile' }), 'notes').join()).toMatch(/"entry"/));
   it('wants secrets as settings fields (spec 004)', () =>
     expect(lib.validateManifest(manifest({ secrets: ['token'] }), 'notes').join()).toMatch(/"type": "secret"/));
-  it('checks what Pingo wears against the drawings the shell has', () => {
+  it('checks what Beni wears against the drawings the shell has', () => {
     expect(lib.ACCESSORIES).toEqual([...ACCESSORY_IDS]);
     expect(lib.validateManifest(manifest({ accessory: 'book' }), 'notes')).toEqual([]);
     expect(lib.validateManifest(manifest({ accessory: 'cape' }), 'notes').join()).toMatch(/"accessory"/);
@@ -191,10 +191,10 @@ describe('look', () => {
     return root;
   };
 
-  it('asks a native extension for Pingo, PageHead and tokens, not hex or its own fonts', () => {
+  it('asks a native extension for Beni, PageHead and tokens, not hex or its own fonts', () => {
     const bare = ext({ 'web/routes/+page.svelte': '<h1 style="color:#123456">Hi</h1><style>@font-face { font-family: X; }</style>' });
     expect(lib.lookWarnings(bare, { kind: 'native' }, 'x')).toEqual([
-      expect.stringMatching(/Pingo is missing/),
+      expect.stringMatching(/Beni is missing/),
       expect.stringMatching(/its own font/),
       expect.stringMatching(/no PageHead/),
       expect.stringMatching(/raw hex/)

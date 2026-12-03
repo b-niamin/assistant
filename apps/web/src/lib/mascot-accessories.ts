@@ -1,5 +1,5 @@
 /**
- * What Pingo wears. Each accessory is a small SVG fragment in Pingo's 64x64 box, drawn over the body, so
+ * What Beni wears. Each accessory is a small SVG fragment in Beni's 64x64 box, drawn over the body, so
  * the same markup serves the Svelte mascot (Mascot.svelte) and the `<assistant-mascot>` custom element of
  * onefile apps (extensions/theme.ts). Skin-coloured parts (hands) use `var(--mascot-skin)`; `CLIP` is
  * replaced by the id of the body's clip path. Which accessory fits where: `accessoryFor` in mascot.ts.

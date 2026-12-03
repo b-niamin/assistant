@@ -15,7 +15,7 @@ export interface Appearance {
   accent: Accent;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { name: 'Pingo', kind: 'penguin', accent: 'lagoon' };
+export const DEFAULT_APPEARANCE: Appearance = { name: 'Beni', kind: 'penguin', accent: 'lagoon' };
 
 /** A stored or posted value as a valid Appearance; anything odd falls back to the default. */
 export function normalizeAppearance(raw: unknown): Appearance {

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/web/static/mascot-penguin.svg" alt="Pingo, the assistant's mascot: a little penguin (the name and the kind are yours to pick)" width="128" />
+<img src="apps/web/static/mascot-penguin.svg" alt="Beni, the assistant's mascot: a little penguin (the name and the kind are yours to pick)" width="128" />
 
 # Assistant
 

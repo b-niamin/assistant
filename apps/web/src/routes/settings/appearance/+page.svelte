@@ -42,7 +42,7 @@
     <label class="name">
       {t('Its name')}
       <input name="name" maxlength="24" required bind:value={name} autocomplete="off" />
-      <span class="muted">{t('Shown wherever it talks: "{name} says ...".', { name: name || 'Pingo' })}</span>
+      <span class="muted">{t('Shown wherever it talks: "{name} says ...".', { name: name || 'Beni' })}</span>
     </label>
   </section>
 

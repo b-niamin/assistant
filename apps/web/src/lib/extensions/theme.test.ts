@@ -5,7 +5,7 @@ import { pipElementScript, pipMarkup, themeTags, tokensOf } from './theme';
 // Vitest turns CSS imports (even ?raw) into empty strings, so the tests read the real files.
 const css = readFileSync(new URL('../../app.css', import.meta.url), 'utf8');
 const svg = readFileSync(new URL('../../../static/mascot-bean.svg', import.meta.url), 'utf8');
-const bean = { name: 'Pingo', kind: 'bean' as const, accent: 'lagoon' as const };
+const bean = { name: 'Beni', kind: 'bean' as const, accent: 'lagoon' as const };
 const controls = readFileSync(new URL('../controls.css', import.meta.url), 'utf8');
 
 describe('onefile theme', () => {
@@ -30,7 +30,7 @@ describe('onefile theme', () => {
   });
 
   it('defines <assistant-mascot> with the eyes wrapped for moods and no raw tags in the script', () => {
-    const script = pipElementScript(pipMarkup('<svg viewBox="0 0 64 64" width="256" height="256"><title>Pingo</title><circle fill="#fff" cx="24.6" cy="35" r="6.2"/><g fill="#fff"><circle cx="1"/></g></svg>'));
+    const script = pipElementScript(pipMarkup('<svg viewBox="0 0 64 64" width="256" height="256"><title>Beni</title><circle fill="#fff" cx="24.6" cy="35" r="6.2"/><g fill="#fff"><circle cx="1"/></g></svg>'));
     expect(script).toContain("customElements.define('assistant-mascot'");
     expect(script).not.toMatch(/<\/?(svg|style|script)/);
     const html = JSON.parse(/var html = (".*");/.exec(script)![1]);
@@ -47,7 +47,7 @@ describe('onefile theme', () => {
     expect(tags).toContain('"name":"Tux"');
   });
 
-  it('wraps the eyes of the real Pingo too', () => {
+  it('wraps the eyes of the real Beni too', () => {
     const tags = themeTags(css, bean);
     expect(tags).toContain('class=\\"eyes\\"');
     expect(tags).toContain('width=\\"64\\"'); // the headband rect keeps its size
@@ -56,7 +56,7 @@ describe('onefile theme', () => {
   it('turns the headband into one accessory among many and passes the own accessory of the app', () => {
     expect(pipMarkup(svg)).not.toContain('y="21"');
     const tags = themeTags(css, bean, 'book');
-    expect(tags).toContain('window.assistantMascot = Object.freeze({"accessory":"book","name":"Pingo","kind":"bean"})');
+    expect(tags).toContain('window.assistantMascot = Object.freeze({"accessory":"book","name":"Beni","kind":"bean"})');
     expect(tags).toContain('acc-headband');
     expect(tags).toContain('acc-stethoscope');
     expect(tags).toContain("class=\\\"cover\\\"");

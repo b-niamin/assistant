@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * The head of every page (spec 001, "Navigation"): Pingo, a large title, one line under it and actions
+   * The head of every page (spec 001, "Navigation"): Beni, a large title, one line under it and actions
    * on the right. On an extension's own pages (manifest "pages") the shell's page navigation follows
    * under it: one glass segmented control, the same in every extension. A page further in (a workout, a
    * plan) passes `back` instead: a back button with the parent's name. `focus` hides the tab bar while the
@@ -31,9 +31,9 @@
     /** One line under the title (a date, a state). */
     sub?: string;
     mood?: Mood;
-    /** What Pingo wears; by default the page's own (manifest "accessory"). */
+    /** What Beni wears; by default the page's own (manifest "accessory"). */
     accessory?: Accessory | 'auto';
-    /** false: no Pingo (the page has its own, bigger one). */
+    /** false: no Beni (the page has its own, bigger one). */
     mascot?: boolean;
     /** A page further in: where back goes and its name. */
     back?: { href: string; label: string };
@@ -138,7 +138,7 @@
   .pagenav :global(.segmented) {
     max-width: 560px;
   }
-  /* A phone: like iOS, Pingo and the actions sit on a bar of their own and the large title takes the whole
+  /* A phone: like iOS, Beni and the actions sit on a bar of their own and the large title takes the whole
      width under it. */
   @media (max-width: 700px) {
     .row:has(> .mascot, > .acts) {

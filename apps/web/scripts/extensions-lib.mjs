@@ -76,7 +76,7 @@ export function validateEntry(e) {
   return errors;
 }
 
-/** What Pingo can wear (manifest "accessory"); the drawings are in src/lib/mascot-accessories.ts. */
+/** What Beni can wear (manifest "accessory"); the drawings are in src/lib/mascot-accessories.ts. */
 export const ACCESSORIES = [
   'none',
   'headband',
@@ -159,7 +159,7 @@ export function validateManifest(m, dirName, root) {
   if (m.secrets !== undefined) errors.push(`${dirName}/extension.json: declare secrets as "settings" fields with "type": "secret"`);
   // Its settings panel in System settings (spec 002, "Settings"): fields the shell renders.
   if (m.settings !== undefined) errors.push(...settingsProblems(m.settings, m.kind, dirName));
-  // What Pingo wears on its pages; left out, the shell guesses from the id and name.
+  // What Beni wears on its pages; left out, the shell guesses from the id and name.
   if (m.accessory !== undefined && !ACCESSORIES.includes(m.accessory))
     errors.push(`${dirName}/extension.json: "accessory" must be one of ${ACCESSORIES.join(', ')}`);
   // Its icon in the tab bar and the apps list, and its pages (spec 001, "Navigation"): the shell draws both.
@@ -719,7 +719,7 @@ const ALLOWED_SHELL_IMPORTS = /^(\$shell(\/.*)?|\$app\/.*|@sveltejs\/kit|svelte(
  */
 /**
  * The look every extension must have (spec 001, add-extension skill): the shell's layout and tokens, and
- * Pingo woven in. Returned as warnings, not errors, so an older extension still builds; a new one must
+ * Beni woven in. Returned as warnings, not errors, so an older extension still builds; a new one must
  * come out of `ext check` without any.
  */
 export function lookWarnings(root, manifest, id) {
@@ -728,21 +728,21 @@ export function lookWarnings(root, manifest, id) {
     const file = manifest.entry && path.join(root, manifest.entry);
     const html = file && existsSync(file) ? readFileSync(file, 'utf8') : '';
     if (!/<assistant-mascot\b|createElement\(\s*['"]assistant-mascot['"]/.test(html))
-      warnings.push(`${id}: Pingo is missing (use <assistant-mascot mood="..."> in its header or empty states)`);
+      warnings.push(`${id}: Beni is missing (use <assistant-mascot mood="..."> in its header or empty states)`);
     if (!/var\(--(page|surface|ink|accent)\b/.test(html))
       warnings.push(`${id}: does not use the shell tokens (var(--page), var(--surface), var(--ink), var(--accent), ...)`);
   } else {
     const web = path.join(root, 'web');
     const files = existsSync(web) ? walk(web).filter((/** @type {string} */ f) => /\.(svelte|ts)$/.test(f)) : [];
     const src = files.map((f) => readFileSync(path.join(web, f), 'utf8')).join('\n');
-    // PageHead and EmptyState draw Pingo themselves.
+    // PageHead and EmptyState draw Beni themselves.
     if (!/import\s*\{[^}]*\b(Mascot|PageHead|EmptyState)\b[^}]*\}\s*from\s*['"]\$shell\/ui['"]/.test(src))
-      warnings.push(`${id}: Pingo is missing (PageHead or Mascot from '$shell/ui' in its header, EmptyState in empty states)`);
+      warnings.push(`${id}: Beni is missing (PageHead or Mascot from '$shell/ui' in its header, EmptyState in empty states)`);
     // Assistant UI (spec 001): one system font and the shell's page head with its page navigation.
     const styles = walk(web).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => readFileSync(path.join(web, f), 'utf8')).join('\n');
     if (/@font-face/.test(styles)) warnings.push(`${id}: its own font (@font-face): the app has one system font (var(--font), figures var(--font-rounded))`);
     if (files.some((f) => f.endsWith('.svelte')) && !/\bPageHead\b/.test(src))
-      warnings.push(`${id}: no PageHead from '$shell/ui' (every page starts with it: title, Pingo, the page navigation)`);
+      warnings.push(`${id}: no PageHead from '$shell/ui' (every page starts with it: title, Beni, the page navigation)`);
     const pages = files.filter((f) => f.endsWith('.svelte')).map((f) => readFileSync(path.join(web, f), 'utf8')).join('\n');
     if (/#[0-9a-fA-F]{6}\b/.test(pages))
       warnings.push(`${id}: raw hex colours in its pages (use the shell tokens: --ink, --accent, --hue-*, ...)`);

@@ -1,11 +1,20 @@
-import { fail, type Actions } from '@sveltejs/kit';
+import { fail, redirect, type Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { dashboardFor } from '#lib/extensions/dashboard.server.ts';
 import { applyLayout, parseLayout, type LayoutRow } from '#lib/dashboard/layout.ts';
 import { db } from '#lib/server/db.ts';
 import { tFor } from '#lib/i18n/index.ts';
+import { extensionsFor } from '#lib/extensions/registry.server.ts';
+import { menuOf } from '#lib/server/menu.ts';
+import { startPath } from '#lib/menu.ts';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, request, url, isDataRequest }) => {
+  // The profile's start page (/menu): only when the app is opened (a home-screen icon, a typed address,
+  // a bookmark), never on the way back from inside it (Home in the menu) or with ?home.
+  if (!isDataRequest && request.headers.get('sec-fetch-site') === 'none' && !url.searchParams.has('home')) {
+    const to = startPath(await menuOf(locals.profileId), await extensionsFor(locals.profileId));
+    if (to) throw redirect(303, to);
+  }
   const [tiles, rows] = await Promise.all([
     dashboardFor(locals),
     db()<LayoutRow[]>`SELECT tile_key, position, hidden FROM core.dashboard_layout WHERE profile_id = ${locals.profileId}`

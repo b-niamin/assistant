@@ -26,6 +26,8 @@ export interface ExtensionInfo {
   icon: string | null;
   /** A name of at most 12 characters for the phone's tab bar (manifest "short"); null = the name. */
   short?: string | null;
+  /** Set by the shell from the profile's menu (/menu): kept out of the header and the tab bar, still under More. */
+  navHidden?: boolean;
   /** Its own pages (manifest "pages"): the segmented control under its page title. Empty = one page. */
   pages: ExtPage[];
   /**

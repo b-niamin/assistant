@@ -86,6 +86,10 @@
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /><path d="M3.5 17c1-3 3.5-4.5 6.5-4.5s5.5 1.5 6.5 4.5" /></svg>
           {t('Profile settings')}
         </a>
+        <a class="item" href="/menu" aria-current={here('/menu') ? 'page' : undefined} onclick={() => (open = false)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h12M4 14.5h12" /></svg>
+          {t('Menu')}
+        </a>
         <a class="item" href="/settings/mcp" aria-current={here('/settings/mcp') ? 'page' : undefined} onclick={() => (open = false)}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3.9 6.5l12.2 7M3.9 13.5l12.2-7" /></svg>
           {t('MCP connector')}

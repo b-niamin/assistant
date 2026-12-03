@@ -1042,5 +1042,16 @@
   "New versions from the extensions repo. Their data stays.": "Nowe wersje z repozytorium rozszerzeń. Ich dane zostają.",
   "Update all": "Aktualizuj wszystkie",
   "Updating…": "Aktualizuję…",
-  "needs a newer core": "wymaga nowszego rdzenia"
+  "needs a newer core": "wymaga nowszego rdzenia",
+  "Menu": "Menu",
+  "Edit the menu": "Edytuj menu",
+  "The order and names of your apps, and where the assistant opens. Only for you.": "Kolejność i nazwy aplikacji oraz to, od czego zaczyna się asystent. Tylko dla Ciebie.",
+  "No apps yet: add some in System settings -> Apps.": "Nie ma jeszcze aplikacji: dodaj je w Ustawieniach systemu -> Aplikacje.",
+  "Name of {app}": "Nazwa: {app}",
+  "Show {app} in the menu": "Pokaż {app} w menu",
+  "In the menu": "W menu",
+  "Switched off, an app is only under More.": "Wyłączona aplikacja jest tylko pod „Więcej”.",
+  "Open on": "Otwieraj na",
+  "Back to the default menu": "Przywróć domyślne menu",
+  "{name}, home": "{name}, strona główna"
 }

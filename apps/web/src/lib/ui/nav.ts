@@ -18,8 +18,11 @@ export function pagesOf(extensions: ExtensionInfo[], pathname: string): { ext: E
 }
 
 /** The tab bar on a phone: the dashboard, the first apps in nav order, and More when they do not fit. */
-export function tabsOf<T extends { href: string }>(extensions: T[], max = 5): { shown: T[]; more: boolean } {
-  // Home takes one slot; when everything else fits there is no More.
-  if (extensions.length <= max - 1) return { shown: extensions, more: false };
-  return { shown: extensions.slice(0, max - 2), more: true };
+export function tabsOf<T extends { href: string; navHidden?: boolean }>(extensions: T[], max = 5): { shown: T[]; more: boolean } {
+  // Home takes one slot; when everything else fits there is no More. Apps kept out of the bar (/menu)
+  // are only under More.
+  const inBar = extensions.filter((e) => !e.navHidden);
+  const anyHidden = inBar.length < extensions.length;
+  if (inBar.length <= max - 1 && !anyHidden) return { shown: inBar, more: false };
+  return { shown: inBar.slice(0, max - 2), more: true };
 }

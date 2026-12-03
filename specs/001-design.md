@@ -101,6 +101,10 @@ One pattern in every app, three levels:
 2. **The pages of an app.** Its manifest `"pages"` (2 to 5): the shell draws them as one glass segmented
    control under the page title (`PageHead`), sticky under the header while the page scrolls. Words only on
    a phone.
+   Each profile arranges its own menu at `/menu` (user menu -> Menu, or More -> Edit the menu; `lib/menu.ts`,
+   core.profile_settings "menu"): the order of the apps, a name of its own for any app, apps kept out of the
+   bar (then only under More), and the page the app opens on (a fresh open of `/`, `Sec-Fetch-Site: none`,
+   goes there; Home inside the app and `/?home` stay on the dashboard). The header's brand is the mascot's name.
 3. **Further in** (a workout, a plan, an activity): `PageHead` with `back` (a glass back button with the
    parent's name), no page navigation. `focus` hides the tab bar while the page is open (a workout under way).
 

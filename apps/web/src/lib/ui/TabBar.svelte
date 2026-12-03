@@ -46,6 +46,10 @@
       {/each}
     </div>
     <div class="list-group" style:margin-top="var(--space-4)">
+      <a class="list-row" href="/menu">
+        <span class="list-icon" style:--c="var(--ink-3)"><Icon name="list" size={18} /></span>
+        <span class="list-text"><span class="list-title">{t('Edit the menu')}</span></span>
+      </a>
       <a class="list-row" href="/settings">
         <span class="list-icon" style:--c="var(--ink-3)"><Icon name="settings" size={18} /></span>
         <span class="list-text"><span class="list-title">{t('System settings')}</span></span>

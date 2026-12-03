@@ -62,12 +62,13 @@
   <!-- While the terminal is open the page behind it is out of reach for Tab and screen readers too. -->
   <header inert={dock.open && dockVisible()}>
     <div class="bar">
-      <a class="brand" href="/" aria-label={t('Assistant, home')}>
+      <!-- The brand is the mascot's name (System settings -> Appearance), Beni unless the house picked another. -->
+      <a class="brand" href="/" aria-label={t('{name}, home', { name: data.appearance.name })}>
         <span class="mark"><Mascot mood="steady" size={30} decorative /></span>
-        <span>{t('Assistant')}</span>
+        <span>{data.appearance.name}</span>
       </a>
       <nav aria-label={t('Extensions')}>
-        {#each data.extensions as m}
+        {#each data.extensions.filter((e) => !e.navHidden) as m}
           <a href={m.href} aria-current={page.url.pathname.startsWith(m.href) ? 'page' : undefined}>{m.name}</a>
         {/each}
       </nav>

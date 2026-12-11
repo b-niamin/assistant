@@ -4,7 +4,7 @@
   import Icon from '#lib/ui/Icon.svelte';
   import PageHead from '#lib/ui/PageHead.svelte';
   import { tabsOf } from '#lib/ui/nav.ts';
-  import { MENU_NAME_MAX } from '#lib/menu.ts';
+  import { MENU_NAME_MAX, START_DASHBOARD } from '#lib/menu.ts';
   import { useT } from '#lib/i18n/index.ts';
   let { data, form } = $props();
   const t = useT();
@@ -81,7 +81,7 @@
 
     <div class="section-head"><h2>{t('Open on')}</h2></div>
     <div class="list-group" role="radiogroup" aria-label={t('Open on')}>
-      {#each [{ id: 'home', label: t('Home'), icon: 'home' }, ...items.map((i) => ({ id: i.id, label: label(i), icon: i.icon ?? 'apps' }))] as o (o.id)}
+      {#each [{ id: START_DASHBOARD, label: t('Home'), icon: 'home' }, ...items.map((i) => ({ id: i.id, label: label(i), icon: i.icon ?? 'apps' }))] as o (o.id)}
         <label class="list-row pick">
           <span class="list-icon"><Icon name={o.icon} size={18} /></span>
           <span class="list-text"><span class="list-title">{o.label}</span></span>

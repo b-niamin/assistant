@@ -40,7 +40,10 @@ describe('a profile menu', () => {
     f.set('name:health', 'Training & Health Data');
     f.set('start', 'training');
     expect(menuFromForm(f, apps)).toEqual({ order: ['training', 'health'], hidden: ['health'], names: { training: 'Siłownia' }, start: 'training' });
-    f.set('start', 'home');
+    f.set('start', '');
     expect(menuFromForm(f, apps).start).toBeNull();
+    // An app called "home" (the Home extension) is a start page like any other, not the dashboard.
+    f.set('start', 'home');
+    expect(menuFromForm(f, [...apps, { id: 'home', name: 'Home' }]).start).toBe('home');
   });
 });

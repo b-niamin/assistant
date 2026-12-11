@@ -6,7 +6,7 @@ import { fail, type Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { extensionsFor } from '#lib/extensions/registry.server.ts';
 import { localizeExtension, tFor } from '#lib/i18n/index.ts';
-import { applyMenu, menuFromForm } from '#lib/menu.ts';
+import { applyMenu, menuFromForm, START_DASHBOARD } from '#lib/menu.ts';
 import { menuOf, saveMenu } from '#lib/server/menu.ts';
 
 const appsOf = async (profileId: string, lang: string) => (await extensionsFor(profileId)).map((e) => localizeExtension(e, lang));
@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   const short = new Map(apps.map((a) => [a.id, a.short ?? null]));
   return {
     items: applyMenu(apps, menu).map((a) => ({ id: a.id, name: a.name, own: own.get(a.id)!, short: short.get(a.id) ?? null, icon: a.icon, hidden: a.navHidden })),
-    start: menu.start && own.has(menu.start) ? menu.start : 'home'
+    start: menu.start && own.has(menu.start) ? menu.start : START_DASHBOARD
   };
 };
 

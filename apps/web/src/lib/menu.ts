@@ -15,6 +15,11 @@ export interface MenuPrefs {
 }
 
 export const EMPTY_MENU: MenuPrefs = { order: [], hidden: [], names: {}, start: null };
+/**
+ * The /menu form's value for "open on the dashboard". Empty, so it can never be an app id: an app may be
+ * called "home" (the Home extension is), and a "home" here made two choices with one value.
+ */
+export const START_DASHBOARD = '';
 export const MENU_NAME_MAX = 24;
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
@@ -52,7 +57,7 @@ export function startPath(prefs: MenuPrefs, apps: { id: string; href: string }[]
 
 /**
  * What the /menu form posted, as MenuPrefs: `order` every app id in order, `hidden` the ones out of the bar,
- * `name:<id>` a name (kept only when it differs from the app's own), `start` an app id or "home".
+ * `name:<id>` a name (kept only when it differs from the app's own), `start` an app id or START_DASHBOARD.
  */
 export function menuFromForm(f: FormData, apps: { id: string; name: string }[]): MenuPrefs {
   const known = new Set(apps.map((a) => a.id));

@@ -46,7 +46,7 @@
     children: Snippet;
   } = $props();
   const t = useT();
-  const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // --ease-out (app.css)
 
   let root = $state<HTMLDivElement>();
   let body = $state<HTMLDivElement>();
@@ -84,7 +84,7 @@
     if (body && !reducedMotion()) {
       outX = (dir === 'next' ? -1 : 1) * Math.round(body.clientWidth * 0.35);
       if (from) {
-        out = body.animate([{ transform: move(from), opacity: 1 }, { transform: move(outX), opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+        out = body.animate([{ transform: move(from), opacity: 1 }, { transform: move(outX), opacity: 0 }], { duration: 160, easing: EASE, fill: 'forwards' });
       }
     }
     try {

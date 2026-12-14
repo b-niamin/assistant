@@ -192,14 +192,15 @@ export function formatKpi(k: Pick<TileKpi, 'value' | 'format' | 'digits'>, local
   return locale.startsWith('en') ? s.replace(/,/g, ' ') : s.replace(/[\u00a0\u202f]/g, ' ');
 }
 
-/** "+3", "−1.2"; tone from `better`. null when there is no delta. */
-export function formatDelta(k: TileKpi): { text: string; tone: 'good' | 'bad' | 'flat'; arrow: '↑' | '↓' | '→' } | null {
+/** "+3", "−1.2" ("−1,2" in Polish); tone from `better`. null when there is no delta. */
+export function formatDelta(k: TileKpi, locale = 'en-US'): { text: string; tone: 'good' | 'bad' | 'flat'; arrow: '↑' | '↓' | '→' } | null {
   if (k.delta === undefined || k.delta === null) return null;
   const d = k.delta;
   const digits = k.format === 'duration' ? 0 : (k.digits ?? (Math.abs(d) < 10 && !Number.isInteger(d) ? 1 : 0));
   const shown = k.format === 'duration' ? Math.round(d / 60) : Number(d.toFixed(digits));
   if (shown === 0) return { text: '±0', tone: 'flat', arrow: '→' };
-  const mag = Math.abs(shown).toFixed(k.format === 'duration' ? 0 : digits) + (k.format === 'duration' ? ' min' : '');
+  const places = k.format === 'duration' ? 0 : digits;
+  const mag = Math.abs(shown).toLocaleString(locale, { minimumFractionDigits: places, maximumFractionDigits: places }) + (k.format === 'duration' ? ' min' : '');
   const up = shown > 0;
   const tone = !k.better ? 'flat' : up === (k.better === 'up') ? 'good' : 'bad';
   return { text: `${up ? '+' : '−'}${mag}`, tone, arrow: up ? '↑' : '↓' };

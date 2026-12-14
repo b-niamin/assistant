@@ -52,5 +52,6 @@ describe('formatting', () => {
     expect(formatDelta({ label: 'x', value: 50, delta: 0.01, digits: 0 })).toEqual({ text: '±0', tone: 'flat', arrow: '→' });
     expect(formatDelta({ label: 'x', value: 1, delta: 600, format: 'duration', better: 'up' })?.text).toBe('+10 min');
     expect(formatDelta({ label: 'x', value: 1 })).toBeNull();
+    expect(formatDelta({ label: 'x', value: 30, delta: 6.2 }, 'pl')?.text).toBe('+6,2');
   });
 });

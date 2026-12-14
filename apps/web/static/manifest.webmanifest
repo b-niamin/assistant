@@ -4,11 +4,23 @@
   "description": "A self-hosted assistant, with a mascot.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eef7f6",
-  "theme_color": "#0b7a74",
+  "background_color": "#f9f9f7",
+  "theme_color": "#f9f9f7",
   "icons": [
-    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
-    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
   ]
 }

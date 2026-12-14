@@ -265,7 +265,7 @@
     height: 36px;
     border-radius: 10px;
     background: color-mix(in srgb, var(--hue, var(--ink-3)) 15%, transparent);
-    color: var(--hue, var(--ink-2));
+    color: color-mix(in srgb, var(--hue, var(--ink-2)) 70%, var(--ink));
     font: 700 var(--text-sm) / 1 var(--mono);
   }
   .content :global(.mark svg) {
@@ -326,14 +326,22 @@
     .shell:not(.home) .side {
       display: none;
     }
+    /* The list of settings right under the title (as on a phone's Settings), the state of the server after
+       it: the overview's parts become the grid's own items so the list can sit between them. */
     .shell.home .side {
       position: static;
       max-height: none;
-      order: 2;
+      order: 1;
       overflow: visible;
     }
     .shell.home .content {
-      order: 1;
+      display: contents;
+    }
+    .shell.home .content > :global(*) {
+      order: 2;
+    }
+    .shell.home .content > :global(:is(.hero, .note)) {
+      order: 0;
     }
     .shell.home ul {
       background: var(--surface);

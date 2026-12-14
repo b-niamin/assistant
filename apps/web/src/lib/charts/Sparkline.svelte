@@ -54,10 +54,10 @@
   @media (prefers-reduced-motion: no-preference) {
     path {
       stroke-dasharray: 1;
-      animation: draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+      animation: draw 600ms var(--ease-in-out) 80ms both;
     }
     circle {
-      animation: pop 360ms cubic-bezier(0.3, 1.6, 0.5, 1) 950ms both;
+      animation: pop var(--dur-base) var(--ease-spring) 640ms both;
     }
   }
   @keyframes draw {

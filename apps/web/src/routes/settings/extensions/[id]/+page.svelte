@@ -218,7 +218,7 @@
     height: 56px;
     border-radius: 14px;
     background: color-mix(in srgb, var(--hue) 16%, transparent);
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
     font: 700 1.125rem/1 var(--mono);
   }
   .title {

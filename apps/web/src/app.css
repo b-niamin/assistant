@@ -27,7 +27,7 @@
   --warning: #fab219;
   --serious: #ec835a;
   --critical: #d03b3b;
-  --critical-ink: #c22f2f; /* error text */
+  --critical-ink: #b42828; /* error text: 5:1 or more on --critical-tint too */
 
   /* Fills and tints (iOS-style): gray controls on any surface, an accent or status wash behind its ink. */
   --fill-1: rgba(120, 120, 110, 0.14); /* gray buttons, segmented track, stepper, wells */
@@ -38,6 +38,18 @@
   --good-tint: rgba(12, 163, 12, 0.12);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
   --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  /* Motion (spec 001): every transition and animation picks one curve and one duration from here.
+     Entering, leaving, popping: --ease-out. Moving across the screen: --ease-in-out. Sheets: --ease-sheet.
+     Never ease-in on UI: it is slow exactly when the eye is on it. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1); /* a small overshoot: a dialog, a lifted tile */
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-sheet: 380ms;
 
   /* Glass (spec 001): the control layer that floats over content (tab bar, page navigation, buttons over a
      page). Never for cards. ui.css swaps it for a solid fill under reduced transparency. */
@@ -122,7 +134,7 @@
     --accent-ink: #5fd3c8;
     --accent-fill: #0b7a74;
     --field-border: #75736d;
-    --critical-ink: #f06b6b;
+    --critical-ink: #ff8585;
     --good-ink: #0ca30c;
     --hue-blue: #3987e5;
     --hue-orange: #d95926;
@@ -162,7 +174,7 @@
   --accent-ink: #5fd3c8;
   --accent-fill: #0b7a74;
   --field-border: #75736d;
-  --critical-ink: #f06b6b;
+  --critical-ink: #ff8585;
   --good-ink: #0ca30c;
   --hue-blue: #3987e5;
   --hue-orange: #d95926;
@@ -414,8 +426,8 @@ details.tech summary {
 /* Motion: one entrance for cards, staggered by --i. Off under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   .rise {
-    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--i, 0) * 55ms);
+    animation: rise var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
   }
 }
 /* "Reduce motion" in the user menu: the same as the system setting, for this browser. */

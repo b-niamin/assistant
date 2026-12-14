@@ -212,7 +212,7 @@
     height: 30px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--hue) 20%, var(--surface));
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
     font-size: var(--text-sm);
     font-weight: var(--weight-bold);
     line-height: 1;
@@ -333,7 +333,7 @@
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
-    transition: transform 150ms;
+    transition: transform var(--dur-fast) var(--ease-out);
   }
   [aria-checked='true'] .switch {
     background: var(--accent-fill);

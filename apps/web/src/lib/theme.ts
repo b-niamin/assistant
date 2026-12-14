@@ -19,3 +19,18 @@ export function htmlTag(theme: Theme, lang = 'en', reduceMotion = false, accent 
   const attrs = `lang="${code}"${theme === 'system' ? '' : ` data-theme="${theme}"`}${tint}${reduceMotion ? ' data-motion="reduce"' : ''}`;
   return `<html ${attrs}>`;
 }
+
+/** The page colours of the two themes (app.css --page): the phone's status bar and the PWA's chrome. */
+export const PAGE_COLOR = { light: '#f9f9f7', dark: '#0d0d0d' } as const;
+
+/**
+ * A theme picked by hand (not `system`): the status bar follows it, not the system's scheme. app.html has
+ * one theme-color per scheme; this leaves the picked one, without its media query.
+ */
+export function withThemeColor(html: string, theme: Theme): string {
+  if (theme === 'system') return html;
+  return html.replace(
+    /<meta name="theme-color" media="\(prefers-color-scheme: light\)" content="[^"]*" \/>\s*<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="[^"]*" \/>/,
+    `<meta name="theme-color" content="${PAGE_COLOR[theme]}" />`
+  );
+}

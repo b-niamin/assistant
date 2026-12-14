@@ -101,7 +101,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .confirm[open] {
-      animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      animation: pop var(--dur-base) var(--ease-spring);
     }
   }
   :global([data-motion='reduce']) .confirm[open] {

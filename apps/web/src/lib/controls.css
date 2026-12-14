@@ -44,7 +44,7 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3 4.8 8.8 9.8 3.4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / contain no-repeat;
   transform: scale(0);
-  transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--dur-press) var(--ease-out);
 }
 :where(input[type='checkbox']:indeterminate)::before {
   -webkit-mask: none;
@@ -87,7 +87,7 @@
   background: var(--ink-3);
   transform: none;
   transition:
-    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform var(--dur-fast) var(--ease-out),
     background-color 0.15s;
 }
 :where(input[type='checkbox'][role='switch']:checked) {

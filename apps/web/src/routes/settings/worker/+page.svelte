@@ -346,7 +346,7 @@
     height: 32px;
     border-radius: 9px;
     background: color-mix(in srgb, var(--hue) 16%, transparent);
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
   }
   section > .meta {
     margin: var(--space-2) 0 0;

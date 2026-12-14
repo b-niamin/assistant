@@ -96,7 +96,7 @@
     height: 40px;
     border-radius: 11px;
     background: color-mix(in srgb, var(--hue) 16%, transparent);
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
     font: 700 1rem/1 var(--mono);
   }
   .bar {

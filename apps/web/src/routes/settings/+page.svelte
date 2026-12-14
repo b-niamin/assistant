@@ -232,7 +232,7 @@
     padding: var(--space-3) var(--space-4);
     color: inherit;
     text-decoration: none;
-    transition: border-color 120ms;
+    transition: border-color var(--dur-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .tile:hover {
@@ -311,7 +311,7 @@
     height: 44px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--hue) 18%, transparent);
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
     font-weight: var(--weight-bold);
     box-sizing: border-box;
   }

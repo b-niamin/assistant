@@ -293,7 +293,7 @@
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 160ms ease;
+    transition: transform var(--dur-press) var(--ease-out);
   }
   .open .chev {
     transform: rotate(180deg);

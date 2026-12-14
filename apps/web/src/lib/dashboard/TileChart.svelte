@@ -92,7 +92,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     rect {
-      animation: grow 520ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+      animation: grow var(--dur-sheet) var(--ease-spring) both;
     }
   }
   @keyframes grow {

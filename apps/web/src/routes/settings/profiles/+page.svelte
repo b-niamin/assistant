@@ -190,7 +190,7 @@
     height: 40px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--hue) 18%, transparent);
-    color: var(--hue);
+    color: color-mix(in srgb, var(--hue) 70%, var(--ink)); /* the hue, dark enough to read (4.5:1) */
     font-weight: var(--weight-bold);
   }
   .avatar.sm {

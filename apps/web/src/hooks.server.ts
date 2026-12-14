@@ -6,7 +6,7 @@ import { CORS_HEADERS, isCorsPath, isMcpPath } from '#lib/mcp/paths.js';
 import { defaultProfile, isConfigured } from '#lib/server/app-config.ts';
 import { canonicalRedirect } from '#lib/server/canonical-origin.ts';
 import { checkSession, isElevated, listProfiles, PROFILE_COOKIE, SESSION_COOKIE, SESSION_DAYS } from '#lib/server/session.ts';
-import { htmlTag, MOTION_COOKIE, parseTheme, THEME_COOKIE } from '#lib/theme.ts';
+import { withThemeColor, htmlTag, MOTION_COOKIE, parseTheme, THEME_COOKIE } from '#lib/theme.ts';
 import { appearance } from '#lib/server/appearance.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { languageSettings } from '#lib/server/languages.ts';
@@ -83,7 +83,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const tag = htmlTag(event.locals.theme, event.locals.lang, event.cookies.get(MOTION_COOKIE) === 'reduce', (await appearance()).accent);
-  const response = await resolve(event, { transformPageChunk: ({ html }) => html.replace('<html lang="en">', tag) });
+  const theme = event.locals.theme;
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) => withThemeColor(html.replace('<html lang="en">', tag), theme)
+  });
   response.headers.set('X-Content-Type-Options', 'nosniff');
   if (!response.headers.has('Referrer-Policy')) response.headers.set('Referrer-Policy', 'same-origin');
   // Pages get frame-ancestors 'none' from kit.csp; this covers endpoints too. SAMEORIGIN, not DENY:

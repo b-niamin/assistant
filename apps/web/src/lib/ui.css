@@ -107,7 +107,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(.btn, .btn-primary, .btn-tinted, .btn-plain, .btn-danger, .btn-glass) {
-    transition: transform 0.12s ease, filter 0.15s ease;
+    transition: transform var(--dur-press) var(--ease-out), filter var(--dur-fast) var(--ease-out);
   }
   :where(.btn, .btn-primary, .btn-tinted, .btn-plain, .btn-danger, .btn-glass):active:not(:disabled) {
     transform: scale(0.96);
@@ -468,4 +468,46 @@ button.chip:is([aria-pressed='true'], [aria-checked='true']) {
   .glass {
     border: 1px solid ButtonText;
   }
+}
+
+/* Arranging (lib/ui/sortable.ts): the item under the finger floats above the rest; "−" hides one. */
+.sort-lifted {
+  position: relative;
+  z-index: 30;
+  cursor: grabbing;
+  box-shadow: var(--shadow-pop);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+.sort-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hide-btn {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--page);
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+/* A 44 pt target around the small badge. */
+.hide-btn::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+.hide-btn:active {
+  transform: scale(0.9);
 }

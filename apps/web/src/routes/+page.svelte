@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { enhance } from '#lib/forms.ts';
+  import { deserialize } from '$app/forms';
+  import { invalidateAll } from '$app/navigation';
+  import { sortable, moved } from '#lib/ui/sortable.ts';
   import Tile from '#lib/dashboard/Tile.svelte';
   import Mascot from '#lib/Mascot.svelte';
   import PageHead from '#lib/ui/PageHead.svelte';
@@ -21,17 +23,55 @@
   };
   let clock = $state(greet(new Date()));
   onMount(() => (clock = greet(new Date())));
-  // "Arrange": a list editor for this profile's tile order and hidden tiles.
+  // Arrange (spec 003): the grid itself goes into edit mode, like a phone's home screen. Tiles are dragged
+  // into place (a long press lifts one, and also starts edit mode), "−" hides a tile, hidden ones wait in a
+  // tray under the grid; Done saves the order for this profile.
   let arranging = $state(false);
-  let draft = $state<{ key: string; title: string; source: string; hidden: boolean }[]>([]);
+  let order = $state<string[]>([]);
+  let hidden = $state<string[]>([]);
+  let saving = $state(false);
+  let error = $state('');
   const startArrange = () => {
-    draft = data.layout.map((x) => ({ ...x }));
+    if (arranging) return;
+    order = data.layout.map((x) => x.key);
+    hidden = data.layout.filter((x) => x.hidden).map((x) => x.key);
+    error = '';
     arranging = true;
   };
-  const move = (i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= draft.length) return;
-    [draft[i], draft[j]] = [draft[j], draft[i]];
+  const byKey = $derived(new Map(data.tiles.map((x) => [x.key, x])));
+  const meta = $derived(new Map(data.layout.map((x) => [x.key, x])));
+  // What the grid shows: the saved tiles, or the draft while arranging.
+  const shown = $derived(arranging ? order.filter((k) => !hidden.includes(k)) : data.tiles.map((x) => x.key));
+  const tray = $derived(order.filter((k) => hidden.includes(k)));
+  const onmove = (from: number, to: number) => {
+    const next = moved(shown, from, to);
+    order = [...next, ...order.filter((k) => !next.includes(k))];
+  };
+  const hide = (key: string) => (hidden = [...hidden, key]);
+  const show = (key: string) => {
+    hidden = hidden.filter((k) => k !== key);
+    // Back at the end of the shown tiles.
+    order = [...order.filter((k) => k !== key && !hidden.includes(k)), key, ...order.filter((k) => hidden.includes(k))];
+  };
+  const done = async () => {
+    saving = true;
+    const body = new FormData();
+    for (const k of order) body.append('order', k);
+    for (const k of hidden) body.append('hidden', k);
+    try {
+      const res = await fetch('?/layout', { method: 'POST', body, headers: { 'x-sveltekit-action': 'true' } });
+      const r = deserialize(await res.text());
+      if (r.type === 'failure') {
+        error = String((r.data as { error?: string })?.error ?? t('Could not save. Try again.'));
+        return;
+      }
+      await invalidateAll();
+      arranging = false;
+    } catch {
+      error = t('Could not save. Try again.');
+    } finally {
+      saving = false;
+    }
   };
   const profileName = $derived(data.profiles.find((p) => p.id === data.profileId)?.name ?? data.profileId);
 </script>
@@ -40,58 +80,51 @@
 
 <PageHead title={`${clock.greeting}, ${profileName}`} sub={clock.today} mood={clock.mood}>
   {#snippet actions()}
-    {#if !arranging && data.layout.length}<button class="btn-glass btn-icon btn-sm" onclick={startArrange} aria-label={t('Arrange')} title={t('Arrange')}><Icon name="apps" size={18} /></button>{/if}
+    {#if arranging}
+      <button class="btn-primary btn-sm" onclick={done} disabled={saving} aria-busy={saving}>{saving ? t('Saving…') : t('Done')}</button>
+    {:else if data.layout.length}
+      <button class="btn-glass btn-icon btn-sm" onclick={startArrange} aria-label={t('Arrange')} title={t('Arrange')}><Icon name="apps" size={18} /></button>
+    {/if}
   {/snippet}
 </PageHead>
 
 {#if arranging}
-  <form
-    method="POST"
-    action="?/layout"
-    class="card arrange"
-    use:enhance={() =>
-      async ({ update, result }) => {
-        await update();
-        if (result.type === 'success') arranging = false;
-      }}
-  >
-    <h2>{t('Arrange the dashboard')}</h2>
-    {#if form?.error}<p class="status critical" role="alert">{form.error}</p>{/if}
-    <p class="muted">{t('Order and hidden tiles are saved for {name} only.', { name: profileName })}</p>
-    <ol>
-      {#each draft as d, i (d.key)}
-        <li class:off={d.hidden}>
-          <input type="hidden" name="order" value={d.key} />
-          <label class="show">
-            <input type="checkbox" role="switch" checked={!d.hidden} onchange={(e) => (d.hidden = !e.currentTarget.checked)} />
-            <span><strong>{d.title}</strong> <span class="muted">{d.source}</span></span>
-          </label>
-          {#if d.hidden}<input type="hidden" name="hidden" value={d.key} />{/if}
-          <span class="moves">
-            <button type="button" class="btn btn-icon btn-sm" aria-label={t('Move {title} up', { title: d.title })} disabled={i === 0} onclick={() => move(i, -1)}><Icon name="up" size={18} /></button>
-            <button type="button" class="btn btn-icon btn-sm" aria-label={t('Move {title} down', { title: d.title })} disabled={i === draft.length - 1} onclick={() => move(i, 1)}><Icon name="down" size={18} /></button>
-          </span>
-        </li>
-      {/each}
-    </ol>
-    <div class="buttons">
-      <button type="button" class="btn-plain" onclick={() => (arranging = false)}>{t('Cancel')}</button>
-      <button class="btn">{t('Save')}</button>
-    </div>
-  </form>
+  <p class="arrange-hint" aria-live="polite">
+    {t('Drag tiles to reorder them, − hides one. Saved for {name} only.', { name: profileName })}
+  </p>
+  {#if error}<p class="status critical" role="alert">{error}</p>{/if}
 {/if}
 
-<section class="grid" aria-label={t('Dashboard')}>
-  {#each data.tiles as tile, i (tile.key)}
-    <Tile
-      title={tile.title}
-      source={tile.extensionName}
-      shared={tile.scope === 'shared'}
-      size={tile.size}
-      href={tile.href}
-      data={tile.data}
-      index={i}
-    />
+<section
+  class="grid"
+  class:arranging
+  aria-label={t('Dashboard')}
+  use:sortable={{ enabled: data.layout.length > 0, mouse: arranging, onmove, onlift: startArrange }}
+>
+  {#each shown as key, i (key)}
+    {@const tile = byKey.get(key)}
+    {#if tile}
+      <Tile
+        title={tile.title}
+        source={tile.extensionName}
+        shared={tile.scope === 'shared'}
+        size={tile.size}
+        href={tile.href}
+        data={tile.data}
+        index={i}
+        sortKey={key}
+        editing={arranging}
+        onhide={() => hide(key)}
+      />
+    {:else}
+      <!-- Shown again while arranging: its data comes after Done. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <article class="card placeholder" data-sort-key={key} tabindex="0" aria-label={meta.get(key)?.title}>
+        <button type="button" class="hide-btn" aria-label={t('Hide {title}', { title: meta.get(key)?.title ?? key })} onclick={() => hide(key)}>−</button>
+        <h2>{meta.get(key)?.title}</h2>
+        <p class="muted">{meta.get(key)?.source}</p>
+      </article>
+    {/if}
   {:else}
     <div class="card none">
       <Mascot mood="idle" size={72} decorative />
@@ -104,49 +137,57 @@
   {/each}
 </section>
 
+{#if arranging && tray.length}
+  <section class="tray" aria-label={t('Hidden tiles')}>
+    <h2>{t('Hidden tiles')}</h2>
+    <div class="chips">
+      {#each tray as key (key)}
+        <button type="button" class="chip" onclick={() => show(key)} aria-label={t('Show {title}', { title: meta.get(key)?.title ?? key })}>
+          <span aria-hidden="true">+</span> {meta.get(key)?.title} <span class="muted">{meta.get(key)?.source}</span>
+        </button>
+      {/each}
+    </div>
+  </section>
+{/if}
+
 <style>
-  .arrange {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 560px;
-    margin-bottom: var(--space-5);
+  .arrange-hint {
+    margin: 0 0 var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--text-md);
   }
-  .arrange h2,
-  .arrange p {
-    margin: 0;
-  }
-  .arrange ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .placeholder {
+    position: relative;
+    min-height: 132px;
     display: grid;
+    align-content: start;
     gap: var(--space-1);
   }
-  .arrange li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .placeholder h2 {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+  .placeholder p {
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+  .tray {
+    margin-top: var(--space-5);
+    display: grid;
     gap: var(--space-2);
-    padding: var(--space-1) 0;
-    border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.2));
   }
-  .arrange li.off strong {
-    opacity: 0.5;
+  .tray h2 {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--ink-2);
   }
-  .show {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
+  .tray .chips {
+    flex-wrap: wrap;
+    overflow: visible;
   }
-  .moves {
-    display: flex;
-    gap: var(--space-1);
-  }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
+  .tray .chip .muted {
+    font-size: var(--text-xs);
   }
   .none {
     grid-column: 1 / -1;

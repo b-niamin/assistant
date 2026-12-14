@@ -5,7 +5,8 @@
    * draws its own: Beni comes down under the header, a ring fills, and past the mark letting go reloads.
    * It stays out of the way: only a single finger at the very top of the page, only a mostly vertical pull
    * (a sideways swipe stays the Pager's), never from inside a sheet, a dialog, the chat, the terminal or a box
-   * that is itself scrolled down, nor from an element marked `data-no-pull`.
+   * that is itself scrolled down, nor from an element marked `data-no-pull`, nor while something is
+   * dragged into place (`data-sorting` on <html>).
    */
   import { onMount } from 'svelte';
   import Mascot from '#lib/Mascot.svelte';
@@ -50,6 +51,8 @@
     };
     const moved = (e: TouchEvent) => {
       if (!start) return;
+      // Something is being dragged into place (lib/ui/sortable.ts): not a pull.
+      if (document.documentElement.hasAttribute('data-sorting')) return reset();
       if (e.touches.length !== 1) return reset();
       const dx = e.touches[0].clientX - start.x;
       const dy = e.touches[0].clientY - start.y;
@@ -132,8 +135,8 @@
   }
   .pull.settling {
     transition:
-      transform 0.25s ease,
-      opacity 0.25s ease;
+      transform var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out);
   }
   .ring {
     display: grid;

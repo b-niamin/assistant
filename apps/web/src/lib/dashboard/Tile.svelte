@@ -17,7 +17,10 @@
     size,
     href,
     data,
-    index = 0
+    index = 0,
+    sortKey,
+    editing = false,
+    onhide
   }: {
     title: string;
     source: string;
@@ -26,6 +29,11 @@
     href: string;
     data: Promise<Result>;
     index?: number;
+    /** The tile's key for the dashboard's drag to reorder (data-sort-key). */
+    sortKey?: string;
+    /** Arranging: the tile wiggles, its link is off and "−" hides it. */
+    editing?: boolean;
+    onhide?: () => void;
   } = $props();
 
   /** The whole card is one link (stretched title link); an action button sits above it. */
@@ -39,12 +47,27 @@
   });
 </script>
 
-<article class="card tile {size}" style:--i={index}>
+<!-- Arranging: focusable, so the arrow keys can move it (lib/ui/sortable.ts). -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<article
+  class="card tile {size}"
+  class:editing
+  style:--i={index}
+  data-sort-key={sortKey}
+  tabindex={editing ? 0 : undefined}
+  aria-label={editing ? t('{title}: arrow keys move it', { title }) : undefined}
+>
+  {#if editing && onhide}
+    <button type="button" class="hide-btn" aria-label={t('Hide {title}', { title })} onclick={onhide}>−</button>
+  {/if}
   <header>
-    <h2><a href={linkOf(resolved)}>{title}</a></h2>
-    <span class="src" title={shared ? t('Shared by all profiles') : t('Your profile')}>
-      {#if source !== title}{source}{/if}{#if shared}<span class="shared" aria-hidden="true">⇄</span><span class="sr">{t('shared')}</span>{/if}
-    </span>
+    <h2><a href={linkOf(resolved)} tabindex={editing ? -1 : undefined}>{title}</a></h2>
+    <!-- Where the tile comes from: only while arranging (the tile itself says enough otherwise). -->
+    {#if editing || shared}
+      <span class="src" title={shared ? t('Shared by all profiles') : t('Your profile')}>
+        {#if editing && source !== title}{source}{/if}{#if shared}<span class="shared" aria-hidden="true">⇄</span><span class="sr">{t('shared')}</span>{/if}
+      </span>
+    {/if}
   </header>
 
   {#await data}
@@ -67,7 +90,7 @@
       {#if d.kpis}
         <div class="kpis">
           {#each d.kpis as k, n}
-            {@const delta = formatDelta(k)}
+            {@const delta = formatDelta(k, t.locale)}
             <div class="kpi" class:main={n === 0}>
               <span class="label">{k.label}</span>
               <span class="value">
@@ -131,16 +154,30 @@
     gap: var(--space-3);
     min-height: 132px;
     transition:
-      border-color 120ms,
-      transform 160ms;
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-press) var(--ease-out);
   }
   .tile.lg {
     grid-column: span 2;
   }
   @media (hover: hover) {
-    .tile:hover {
+    .tile:not(.editing):hover {
       border-color: var(--accent);
     }
+  }
+  /* Pressed: the card gives a little under the finger (the whole card is the link). */
+  .tile:not(.editing):has(h2 a:active) {
+    transform: scale(0.985);
+  }
+  .tile.editing {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .tile.editing :global(a),
+  .tile.editing :global(button:not(.hide-btn)) {
+    pointer-events: none;
   }
   .tile:focus-within {
     outline: 2px solid var(--accent);
@@ -301,13 +338,17 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .tile {
-      animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-delay: calc(var(--i) * 45ms);
+      animation: rise var(--dur-base) var(--ease-out) both;
+      animation-delay: calc(var(--i) * 40ms);
     }
     @media (hover: hover) {
       .tile:hover {
         transform: translateY(-1px);
       }
+    }
+    .tile.editing:not(:global(.sort-lifted)) {
+      animation: wiggle 300ms ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -70ms);
     }
     .skel span {
       animation: pulse 1.2s ease-in-out infinite alternate;
@@ -317,6 +358,14 @@
     from {
       opacity: 0;
       transform: translateY(6px);
+    }
+  }
+  @keyframes wiggle {
+    from {
+      transform: rotate(-0.35deg);
+    }
+    to {
+      transform: rotate(0.35deg);
     }
   }
   @keyframes pulse {

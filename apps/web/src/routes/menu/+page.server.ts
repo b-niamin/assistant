@@ -29,6 +29,16 @@ export const actions: Actions = {
     await saveMenu(locals.profileId, prefs);
     return { ok: true };
   },
+  /** Just the order, from dragging the tab bar or the header itself: names, hidden and start stay. */
+  order: async ({ request, locals }) => {
+    const apps = await appsOf(locals.profileId, locals.lang);
+    const known = new Set(apps.map((a) => a.id));
+    const order = (await request.formData()).getAll('order').map(String).filter((id, i, all) => known.has(id) && all.indexOf(id) === i);
+    if (!order.length) return fail(400, { error: tFor(locals.lang)('Nothing to save.') });
+    const prefs = await menuOf(locals.profileId);
+    await saveMenu(locals.profileId, { ...prefs, order });
+    return { ok: true };
+  },
   reset: async ({ locals }) => {
     await saveMenu(locals.profileId, null);
     return { ok: true };

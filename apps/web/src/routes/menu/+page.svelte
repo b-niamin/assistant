@@ -4,6 +4,7 @@
   import Icon from '#lib/ui/Icon.svelte';
   import PageHead from '#lib/ui/PageHead.svelte';
   import { tabsOf } from '#lib/ui/nav.ts';
+  import { sortable, moved } from '#lib/ui/sortable.ts';
   import { MENU_NAME_MAX, START_DASHBOARD } from '#lib/menu.ts';
   import { useT } from '#lib/i18n/index.ts';
   let { data, form } = $props();
@@ -18,10 +19,26 @@
     items = data.items.map((i) => ({ ...i, icon: i.icon ?? null }));
     start = data.start;
   });
-  const move = (i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= items.length) return;
-    [items[i], items[j]] = [items[j], items[i]];
+  // Drag to reorder: the list by its grip, or the tab bar preview itself (its apps in the bar).
+  let formEl = $state<HTMLFormElement>();
+  let dirty = false;
+  const listMove = (from: number, to: number) => {
+    items = moved(items, from, to);
+    dirty = true;
+  };
+  const barMove = (from: number, to: number) => {
+    const shownIds = moved(
+      preview.shown.map((e) => e.id),
+      from,
+      to
+    );
+    items = [...shownIds.map((id) => items.find((i) => i.id === id)!), ...items.filter((i) => !shownIds.includes(i.id))];
+    dirty = true;
+  };
+  // A drop saves at once (with whatever else changed), like rearranging apps on a phone.
+  const dropped = () => {
+    if (dirty) formEl?.requestSubmit();
+    dirty = false;
   };
   const label = (i: Item) => i.name.trim() || i.own;
   /** What the phone's tab bar says: a name of the owner's own, else the app's short name. */
@@ -42,19 +59,24 @@
 {#if !items.length}
   <p class="muted">{t('No apps yet: add some in System settings -> Apps.')}</p>
 {:else}
-  <form method="POST" action="?/save" class="menu" use:enhance={after}>
-    <div class="preview" aria-hidden="true">
+  <form method="POST" action="?/save" class="menu" use:enhance={after} bind:this={formEl}>
+    <p class="hint top">{t('Drag the apps in the bar, or hold one in the tab bar at the bottom, to change their order.')}</p>
+    <div class="preview">
       <span class="tab on"><Icon name="home" size={20} /><span>{t('Home')}</span></span>
-      {#each preview.shown as e (e.id)}
-        <span class="tab"><Icon name={e.icon ?? 'apps'} size={20} /><span>{tabLabel(e)}</span></span>
-      {/each}
+      <span class="bar-apps" style:--n={preview.shown.length} use:sortable={{ onmove: barMove, ondrop: dropped, immediate: true }}>
+        {#each preview.shown as e (e.id)}
+          <span class="tab app" data-sort-key={e.id} tabindex="0" role="button" aria-label={t('{app}: arrow keys move it', { app: tabLabel(e) })}
+            ><Icon name={e.icon ?? 'apps'} size={20} /><span>{tabLabel(e)}</span></span
+          >
+        {/each}
+      </span>
       {#if preview.more}<span class="tab"><Icon name="more" size={20} /><span>{t('More')}</span></span>{/if}
     </div>
 
     <div class="section-head"><h2>{t('Apps')}</h2></div>
-    <ol class="list-group">
-      {#each items as it, i (it.id)}
-        <li class="list-row" class:off={it.hidden}>
+    <ol class="list-group" use:sortable={{ onmove: listMove, ondrop: dropped, handle: '.grip', immediate: true }}>
+      {#each items as it (it.id)}
+        <li class="list-row" class:off={it.hidden} data-sort-key={it.id}>
           <input type="hidden" name="order" value={it.id} />
           {#if it.hidden}<input type="hidden" name="hidden" value={it.id} />{/if}
           <span class="list-icon"><Icon name={it.icon ?? 'apps'} size={18} /></span>
@@ -63,8 +85,6 @@
             <input name="name:{it.id}" bind:value={it.name} placeholder={it.own} maxlength={MENU_NAME_MAX} autocomplete="off" />
           </label>
           <span class="list-end">
-            <button type="button" class="btn btn-icon btn-sm" aria-label={t('Move {title} up', { title: label(it) })} disabled={i === 0} onclick={() => move(i, -1)}><Icon name="up" size={18} /></button>
-            <button type="button" class="btn btn-icon btn-sm" aria-label={t('Move {title} down', { title: label(it) })} disabled={i === items.length - 1} onclick={() => move(i, 1)}><Icon name="down" size={18} /></button>
             <input
               type="checkbox"
               role="switch"
@@ -73,6 +93,7 @@
               aria-label={t('Show {app} in the menu', { app: label(it) })}
               title={t('In the menu')}
             />
+            <span class="grip" tabindex="0" role="button" aria-label={t('Move {title}: drag, or arrow keys', { title: label(it) })}><Icon name="grip" size={20} /></span>
           </span>
         </li>
       {/each}
@@ -126,6 +147,35 @@
     color: var(--ink-3);
     font-size: var(--text-xs);
   }
+  .bar-apps {
+    flex: var(--n, 3);
+    display: flex;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tab.app {
+    cursor: grab;
+    color: var(--ink-2);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--ring);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .grip {
+    display: grid;
+    place-items: center;
+    width: var(--tap, 44px);
+    height: var(--tap, 44px);
+    margin-right: calc(var(--space-2) * -1);
+    color: var(--ink-4);
+    cursor: grab;
+    touch-action: none;
+  }
+  .hint.top {
+    margin: 0 auto var(--space-2);
+    text-align: center;
+  }
   .tab.on {
     color: var(--accent-ink);
     background: var(--accent-tint);
@@ -147,6 +197,7 @@
   }
   .name input {
     width: 100%;
+    text-overflow: ellipsis;
     min-height: var(--tap, 44px);
     border: 0;
     background: transparent;

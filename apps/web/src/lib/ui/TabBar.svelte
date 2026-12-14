@@ -8,14 +8,39 @@
   import Icon from './Icon.svelte';
   import Sheet from './Sheet.svelte';
   import { tabsOf, extensionAt } from './nav.ts';
+  import { sortable, moved } from './sortable.ts';
+  import { saveMenuOrder, withVisibleOrder } from './menu-order.ts';
   import { useT } from '#lib/i18n/index.ts';
   import type { ExtensionInfo } from '#lib/extensions/types.ts';
 
   let { extensions }: { extensions: ExtensionInfo[] } = $props();
   const t = useT();
-  const tabs = $derived(tabsOf(extensions));
+  // A copy the bar can rearrange while a finger drags a tab (press and hold one), saved on drop.
+  // svelte-ignore state_referenced_locally
+  let list = $state.raw(extensions);
+  $effect(() => {
+    list = extensions;
+  });
+  const tabs = $derived(tabsOf(list));
+  let arranged = false;
+  const onmove = (from: number, to: number) => {
+    const ids = withVisibleOrder(
+      list.map((e) => e.id),
+      moved(
+        tabs.shown.map((e) => e.id),
+        from,
+        to
+      )
+    );
+    list = ids.map((id) => list.find((e) => e.id === id)!);
+    arranged = true;
+  };
+  const ondrop = () => {
+    if (arranged) saveMenuOrder(list.map((e) => e.id));
+    arranged = false;
+  };
   const here = $derived(extensionAt(extensions, page.url.pathname));
-  const inMore = $derived(!!here && !tabs.shown.includes(here));
+  const inMore = $derived(!!here && !tabs.shown.some((e) => e.id === here.id));
   let more = $state(false);
   $effect(() => {
     page.url.pathname;
@@ -25,9 +50,14 @@
 
 <nav class="tabbar glass" aria-label={t('Apps')}>
   <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}><Icon name="home" size={24} /><span>{t('Home')}</span></a>
-  {#each tabs.shown as e (e.id)}
-    <a href={e.href} aria-current={here?.id === e.id ? 'page' : undefined}><Icon name={e.icon ?? 'apps'} size={24} /><span>{e.short ?? e.name}</span></a>
-  {/each}
+  <!-- Press and hold an app to drag it to another place in the bar. -->
+  <span class="apps" style:--n={tabs.shown.length} use:sortable={{ onmove, ondrop, mouse: false }}>
+    {#each tabs.shown as e (e.id)}
+      <a href={e.href} draggable="false" data-sort-key={e.id} aria-current={here?.id === e.id ? 'page' : undefined}
+        ><Icon name={e.icon ?? 'apps'} size={24} /><span>{e.short ?? e.name}</span></a
+      >
+    {/each}
+  </span>
   {#if tabs.more}
     <button type="button" aria-current={inMore ? 'page' : undefined} aria-expanded={more} onclick={() => (more = true)}>
       <Icon name="more" size={24} /><span>{t('More')}</span>
@@ -74,7 +104,17 @@
     padding: 5px;
     border-radius: var(--radius-lg);
   }
-  .tabbar > :is(a, button) {
+  /* The apps between Home and More: one flex item of the bar, its tabs as wide as the others. */
+  .tabbar .apps {
+    flex: var(--n, 3);
+    display: flex;
+    gap: 2px;
+    min-width: 0;
+    max-width: none;
+    overflow: visible;
+  }
+  .tabbar > :is(a, button),
+  .tabbar .apps > a {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -94,11 +134,24 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .tabbar span {
+  .tabbar :is(a, button) > span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .tabbar .apps > a {
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .tabbar .apps > :global(a.sort-lifted) {
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+  }
+  .tabbar :is(a, button):active {
+    transform: scale(0.94);
+    transition: transform var(--dur-press) var(--ease-out);
   }
   .tabbar [aria-current='page'] {
     color: var(--accent-ink);

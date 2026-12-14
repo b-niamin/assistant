@@ -8,7 +8,11 @@
   import ChatPanel from '#lib/chat/ChatPanel.svelte';
   import { CHAT_PUSH_FROM, chatPanel, clampChatWidth, closeChat, openChat } from '#lib/chat/panel.svelte.ts';
   import { dock, dockVisible, unlocked } from '#lib/dock/dock.svelte.ts';
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto, onNavigate } from '$app/navigation';
+  import { sortable, moved } from '#lib/ui/sortable.ts';
+  import { saveMenuOrder, withVisibleOrder } from '#lib/ui/menu-order.ts';
+  import { pagesOf } from '#lib/ui/nav.ts';
+  import { reducedMotion } from '#lib/motion.ts';
   import { untrack } from 'svelte';
   import UserMenu from '#lib/user-menu/UserMenu.svelte';
   import TabBar from '#lib/ui/TabBar.svelte';
@@ -36,6 +40,50 @@
   let viewport = $state(1280);
   const chatWidth = $derived(clampChatWidth(chatPanel.width, viewport));
   const chatPush = $derived(data.authenticated && chatPanel.open && viewport >= CHAT_PUSH_FROM);
+
+  // The header's apps (a computer): drag one to another place, saved like /menu's order.
+  // svelte-ignore state_referenced_locally
+  let navList = $state.raw(data.extensions.filter((e) => !e.navHidden));
+  $effect(() => {
+    navList = data.extensions.filter((e) => !e.navHidden);
+  });
+  let navMoved = false;
+  const navMove = (from: number, to: number) => {
+    navList = moved(navList, from, to);
+    navMoved = true;
+  };
+  const navDrop = () => {
+    if (navMoved) saveMenuOrder(withVisibleOrder(data.extensions.map((e) => e.id), navList.map((e) => e.id)));
+    navMoved = false;
+  };
+
+  // Page transitions (View Transitions, where the browser has them): going deeper slides in from the
+  // right, going back slides out to the left, anything else (another app, another tab of one) crossfades.
+  // The header and the tab bar stay put; under reduced motion nothing moves.
+  const depth = (p: string) => p.split('/').filter(Boolean).length;
+  onNavigate((nav) => {
+    if (!document.startViewTransition || reducedMotion() || !nav.from || !nav.to || nav.from.url.pathname === nav.to.url.pathname) return;
+    const from = nav.from.url.pathname;
+    const to = nav.to.url.pathname;
+    const top = (p: string) => p === '/' || !!pagesOf(data.extensions, p) || data.extensions.some((e) => e.href === p);
+    const dir = !top(to) && depth(to) > depth(from) ? 'forward' : !top(from) && depth(from) > depth(to) ? 'back' : 'fade';
+    document.documentElement.dataset.nav = dir;
+    return new Promise((resolve) => {
+      const vt = document.startViewTransition(async () => {
+        resolve();
+        await nav.complete;
+      });
+      vt.finished.finally(() => delete document.documentElement.dataset.nav);
+    });
+  });
+
+  // Switches tick under the finger on an iPhone: Safari (iOS 18+) gives a checkbox with the `switch`
+  // attribute a haptic tap. Our switches are `role="switch"` checkboxes (controls.css keeps their look).
+  afterNavigate(() => {
+    requestAnimationFrame(() => {
+      for (const el of document.querySelectorAll('input[type=checkbox][role=switch]:not([switch])')) el.setAttribute('switch', '');
+    });
+  });
 
   // A thin bar at the top while a page loads, shown only after 150 ms so quick ones do not flicker.
   let loading = $state(false);
@@ -67,9 +115,10 @@
         <span class="mark"><Mascot mood="steady" size={30} decorative /></span>
         <span>{data.appearance.name}</span>
       </a>
-      <nav aria-label={t('Extensions')}>
-        {#each data.extensions.filter((e) => !e.navHidden) as m}
-          <a href={m.href} aria-current={page.url.pathname.startsWith(m.href) ? 'page' : undefined}>{m.name}</a>
+      <!-- Drag an app to another place to reorder the menu (saved for this profile). -->
+      <nav aria-label={t('Extensions')} use:sortable={{ onmove: navMove, ondrop: navDrop }}>
+        {#each navList as m (m.id)}
+          <a href={m.href} draggable="false" data-sort-key={m.id} aria-current={page.url.pathname.startsWith(m.href) ? 'page' : undefined}>{m.name}</a>
         {/each}
       </nav>
       <div class="right">
@@ -136,7 +185,7 @@
   }
   /* The chat drawer, when it pushes, takes its width off the right of the page (header included). */
   .page {
-    transition: padding-right 0.22s ease;
+    transition: padding-right var(--dur-base) var(--ease-out);
   }
   .page.pushed {
     padding-right: var(--chat-w);
@@ -195,6 +244,7 @@
   }
   nav a {
     position: relative;
+    -webkit-user-drag: none;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
     color: var(--ink-2);
@@ -258,6 +308,69 @@
     stroke-width: 1.7;
     stroke-linejoin: round;
   }
+  /* Page transitions (onNavigate above): only the page moves, the header and the tab bar stay. */
+  main {
+    view-transition-name: page;
+  }
+  header {
+    view-transition-name: header;
+  }
+  :global(::view-transition-old(root)),
+  :global(::view-transition-new(root)) {
+    animation: none;
+  }
+  :global(::view-transition-old(page)) {
+    animation: var(--dur-fast) var(--ease-out) both vt-out;
+  }
+  :global(::view-transition-new(page)) {
+    animation: var(--dur-base) var(--ease-out) both vt-in;
+  }
+  :global(html[data-nav='forward']::view-transition-old(page)) {
+    animation: var(--dur-base) var(--ease-out) both vt-to-left;
+  }
+  :global(html[data-nav='forward']::view-transition-new(page)) {
+    animation: var(--dur-base) var(--ease-out) both vt-from-right;
+  }
+  :global(html[data-nav='back']::view-transition-old(page)) {
+    animation: var(--dur-base) var(--ease-out) both vt-to-right;
+  }
+  :global(html[data-nav='back']::view-transition-new(page)) {
+    animation: var(--dur-base) var(--ease-out) both vt-from-left;
+  }
+  @keyframes -global-vt-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes -global-vt-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes -global-vt-to-left {
+    to {
+      opacity: 0;
+      transform: translateX(-12%);
+    }
+  }
+  @keyframes -global-vt-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(16%);
+    }
+  }
+  @keyframes -global-vt-to-right {
+    to {
+      opacity: 0;
+      transform: translateX(16%);
+    }
+  }
+  @keyframes -global-vt-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-12%);
+    }
+  }
   main {
     max-width: 1120px;
     margin: 0 auto;
@@ -294,8 +407,10 @@
   @media (max-width: 560px) {
     .bar {
       gap: var(--space-3);
+      justify-content: flex-end;
     }
-    .brand > span:last-child {
+    /* A phone: Home is in the tab bar and the page title has the mascot already; one penguin is enough. */
+    .brand {
       display: none;
     }
     main {

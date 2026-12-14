@@ -1053,5 +1053,14 @@
   "Switched off, an app is only under More.": "Wyłączona aplikacja jest tylko pod „Więcej”.",
   "Open on": "Otwieraj na",
   "Back to the default menu": "Przywróć domyślne menu",
-  "{name}, home": "{name}, strona główna"
+  "{name}, home": "{name}, strona główna",
+  "{title}: arrow keys move it": "{title}: strzałki przesuwają kafelek",
+  "Hide {title}": "Ukryj: {title}",
+  "Could not save. Try again.": "Nie udało się zapisać. Spróbuj jeszcze raz.",
+  "Drag tiles to reorder them, − hides one. Saved for {name} only.": "Przeciągnij kafelki, żeby zmienić kolejność, − ukrywa kafelek. Zapisuje się tylko dla: {name}.",
+  "Hidden tiles": "Ukryte kafelki",
+  "Show {title}": "Pokaż: {title}",
+  "Drag the apps in the bar, or hold one in the tab bar at the bottom, to change their order.": "Przeciągnij aplikacje w pasku albo przytrzymaj jedną w dolnym pasku, żeby zmienić kolejność.",
+  "{app}: arrow keys move it": "{app}: strzałki przesuwają aplikację",
+  "Move {title}: drag, or arrow keys": "Przesuń {title}: przeciągnij albo użyj strzałek"
 }
